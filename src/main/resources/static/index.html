@@ -13,6 +13,13 @@ td{border:1px solid #ccc;padding:6px}
 <input id="company" placeholder="Company">
 <input id="role" placeholder="Role">
 <button onclick="add()">Add</button>
+<br><select id="filter" onchange="load()">
+	<option value="">All</option>
+	<option>Applied</option>
+	<option>Interview</option>
+	<option>rejected</option>
+	<option>Offer</option>
+	</select>
 <table id="list"></table>
 <script>
 const statuses = ["Applied","Interview","Rejected","Offer"];
@@ -29,7 +36,7 @@ function add() {
 }
 
 function load() {
-  fetch("/applications").then(r => r.json()).then(apps => {
+  fetch("/applications" + (filter.value ? "?status=" + filter.value:"")).then(r => r.json()).then(apps => {
     list.innerHTML = "";
     apps.forEach(a => {
       const row = list.insertRow();

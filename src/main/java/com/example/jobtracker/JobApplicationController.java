@@ -18,14 +18,16 @@ public class JobApplicationController {
 	    }
 
 	    @GetMapping
-	    public List<JobApplication> all() {
-	        return repo.findAll();
+	    public List<JobApplication> all(
+	    	@RequestParam(name = "status", required = false) String status) {
+	    	if (status == null) return repo.findAll();
+	        return repo.findByStatus(status);
 	    }
 	    @PutMapping("/{id}")
 	    public JobApplication update(@PathVariable("id") Long id,
 	                                 @RequestBody JobApplication app) {
 	        app.setId(id);
-	        return repo.save(app);
+	        return repo.save(app);s
 	    }
 
 	    @DeleteMapping("/{id}")
