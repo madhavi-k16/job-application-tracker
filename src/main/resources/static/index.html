@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Job Tracker</title>
+<style>
+body{font-family:Arial;max-width:600px;margin:20px auto}
+input,select,button{padding:6px;margin:3px}
+td{border:1px solid #ccc;padding:6px}
+</style>
+</head>
+<body>
+<h2>Job Application Tracker</h2>
+<input id="company" placeholder="Company">
+<input id="role" placeholder="Role">
+<button onclick="add()">Add</button>
+<table id="list"></table>
+<script>
+const statuses = ["Applied","Interview","Rejected","Offer"];
+
+function send(url, method, data) {
+  return fetch(url, {method: method,
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)}).then(load);
+}
+
+function add() {
+  send("/applications", "POST",
+    {company: company.value, role: role.value, status: "Applied"});
+}
+
+function load() {
+  fetch("/applications").then(r => r.json()).then(apps => {
+    list.innerHTML = "";
+    apps.forEach(a => {
+      const row = list.insertRow();
+      row.insertCell().textContent = a.company;
+      row.insertCell().textContent = a.role;
+
+      const s = document.createElement("select");
+      statuses.forEach(x => s.add(new Option(x)));
+      s.value = a.status;
+      s.onchange = () => { a.status = s.value;
+        send("/applications/" + a.id, "PUT", a); };
+      row.insertCell().append(s);
+
+      const b = document.createElement("button");
+      b.textContent = "Delete";
+      b.onclick = () => send("/applications/" + a.id, "DELETE");
+      row.insertCell().append(b);
+    });
+  });
+}
+load();
+</script>
+</body>
+</html>
